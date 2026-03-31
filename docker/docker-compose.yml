@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-free:23
+    container_name: oracle-db
+    restart: unless-stopped
+    ports:
+      - "1521:1521"  # JDBC
+      - "5500:5500"  # Enterprise Manager
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${APP_USER}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+
+  flyway:
+    image: flyway/flyway:9
+    container_name: flyway
+    depends_on:
+      - oracle-db
+    command: >
+      -url=jdbc:oracle:thin:@oracle-db:1521/FREEPDB1
+      -user=${APP_USER}
+      -password=${APP_USER_PASSWORD}
+      -connectRetries=60
+      migrate
+    volumes:
+      - ./sql:/flyway/sql
+    env_file:
+      - .env
+
+volumes:
+  oracle-data:
