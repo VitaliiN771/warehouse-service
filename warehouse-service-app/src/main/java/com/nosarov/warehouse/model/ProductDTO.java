@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 @Builder
 @Data
-public class ItemDTO {
+public class ProductDTO {
 
     private Long id;
 

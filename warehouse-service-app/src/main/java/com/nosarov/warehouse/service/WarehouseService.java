@@ -1,7 +1,8 @@
 package com.nosarov.warehouse.service;
 
-import com.nosarov.warehouse.entity.Item;
-import com.nosarov.warehouse.model.ItemDTO;
+import com.nosarov.warehouse.entity.Product;
+import com.nosarov.warehouse.exception.ProductNotFoundException;
+import com.nosarov.warehouse.model.ProductDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,16 +12,19 @@ public class WarehouseService {
 
     private final ItemRepository repository;
 
-    public ItemDTO getItem(Long id) {
-        return mapToDTO(repository.getReferenceById(id));
+    public ProductDTO getItem(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Item not found: " + id));
+
+        return mapToDTO(product);
     }
 
-    private ItemDTO mapToDTO(Item item) {
-        return ItemDTO.builder()
-                .id(item.getId())
-                .name(item.getName())
-                .price(item.getPrice())
-                .receivedAt(item.getReceivedAt())
+    private ProductDTO mapToDTO(Product product) {
+        return ProductDTO.builder()
+                .id(product.getId())
+                .name(product.getName())
+                .price(product.getPrice())
+                .receivedAt(product.getReceivedAt())
                 .build();
     }
 }
